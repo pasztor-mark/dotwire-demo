@@ -4,6 +4,7 @@ import { CAPS } from "./caps";
 import { containsLink } from "./containsLink";
 import { env } from "./env";
 import { processSingleton } from "./globalState";
+import { usage } from "./usage";
 
 /**
  * The only moderation in the demo. dotwire calls it synchronously before accepting any message a
@@ -13,6 +14,7 @@ export function presend(ctx: PresendContext): PresendResult {
   if (ctx.content.trim() === "") return PresendResult.reject("empty");
   if (ctx.content.length > CAPS.MAX_MESSAGE_LEN) return PresendResult.reject("too_long");
   if (containsLink(ctx.content)) return PresendResult.reject("links_not_allowed");
+  usage("message", { user: ctx.senderUserId, room: ctx.roomId });
   return PresendResult.accept();
 }
 

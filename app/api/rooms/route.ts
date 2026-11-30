@@ -8,6 +8,7 @@ import { formatCode, generateCode } from "@/lib/inviteCode";
 import { take } from "@/lib/rateLimit";
 import { getCurrentUser } from "@/lib/session";
 import { roomsCreatedBy, store } from "@/lib/store";
+import { usage } from "@/lib/usage";
 
 const ROOM_NAME_CHARS = /^[\p{L}\p{N} .,!?'’&()-]+$/u;
 
@@ -69,6 +70,7 @@ export async function POST(req: Request) {
   }
   store.rooms.set(roomId, { name, code, createdBy: username });
   store.codes.set(code, roomId);
+  usage("room_create", { user: username, room: roomId });
 
   return json(200, { roomId, name, code: formatCode(code) });
 }

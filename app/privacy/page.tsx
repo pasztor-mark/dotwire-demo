@@ -15,7 +15,7 @@ const SECTIONS: { title: string; body: ReactNode }[] = [
   },
   {
     title: "What you type",
-    body: "You get a generated username. Messages, room names and usernames are kept only while the demo's server is running and are deleted whenever it restarts or redeploys, which happens regularly. Don't share anything sensitive: other people in your room can read what you send.",
+    body: "You get a generated username. Messages, room names and usernames are kept only while the demo's server is running and are deleted whenever it restarts or redeploys, which happens regularly. The server log notes when your generated username starts a session, creates or joins a room, or sends a message, together with the room's ID, but never what you write or the room's name; Fly.io keeps these logs for a limited time. Don't share anything sensitive: other people in your room can read what you send.",
   },
   {
     title: "Cookie",

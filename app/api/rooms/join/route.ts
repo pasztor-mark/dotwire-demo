@@ -7,6 +7,7 @@ import { normalizeCode } from "@/lib/inviteCode";
 import { take } from "@/lib/rateLimit";
 import { getCurrentUser } from "@/lib/session";
 import { store } from "@/lib/store";
+import { usage } from "@/lib/usage";
 
 export async function POST(req: Request) {
   const username = getCurrentUser(req);
@@ -39,5 +40,6 @@ export async function POST(req: Request) {
     return fail(502, "upstream", "Chat backend unavailable.");
   }
 
+  usage("room_join", { user: username, room: roomId });
   return json(200, { roomId, name: room.name });
 }

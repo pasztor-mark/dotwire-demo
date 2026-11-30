@@ -8,6 +8,7 @@ import { take } from "@/lib/rateLimit";
 import { getCurrentUser, issueSession } from "@/lib/session";
 import { store } from "@/lib/store";
 import { verifyTurnstile } from "@/lib/turnstile";
+import { usage } from "@/lib/usage";
 import { generateUsername } from "@/lib/usernames";
 
 export function GET(req: Request) {
@@ -48,5 +49,6 @@ export async function POST(req: Request) {
     return fail(502, "upstream", "Chat backend unavailable.");
   }
 
+  usage("session", { user: username });
   return json(200, { username }, { "Set-Cookie": issueSession(username) });
 }
