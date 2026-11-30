@@ -39,15 +39,19 @@ RUN set -eux; \
     install -d /usr/share/postgresql-common/pgdg /etc/apt/keyrings /etc/postgresql-common/createcluster.d; \
     curl -fsSL https://www.postgresql.org/media/keys/ACCC4CF8.asc -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc; \
     echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt noble-pgdg main" > /etc/apt/sources.list.d/pgdg.list; \
-    curl -fsSL https://packagecloud.io/timescale/timescaledb/gpgkey | gpg --dearmor -o /etc/apt/keyrings/timescaledb.gpg; \
+    curl -fsSL --retry 5 --retry-all-errors https://packagecloud.io/timescale/timescaledb/gpgkey -o /tmp/timescaledb.asc; \
+    gpg --dearmor -o /etc/apt/keyrings/timescaledb.gpg /tmp/timescaledb.asc; \
     echo "deb [signed-by=/etc/apt/keyrings/timescaledb.gpg] https://packagecloud.io/timescale/timescaledb/ubuntu/ noble main" > /etc/apt/sources.list.d/timescaledb.list; \
     echo "create_main_cluster = false" > /etc/postgresql-common/createcluster.d/no-main-cluster.conf; \
     apt-get update; \
     apt-get install -y --no-install-recommends postgresql-17 timescaledb-2-postgresql-17; \
     case "${TARGETARCH:-amd64}" in amd64) s6arch=x86_64 ;; arm64) s6arch=aarch64 ;; *) echo "unsupported arch" >&2; exit 1 ;; esac; \
     base="https://github.com/just-containers/s6-overlay/releases/download/v${S6_OVERLAY_VERSION}"; \
-    curl -fsSL "$base/s6-overlay-noarch.tar.xz" | tar -C / -Jxp; \
-    curl -fsSL "$base/s6-overlay-${s6arch}.tar.xz" | tar -C / -Jxp; \
+    for f in noarch "$s6arch"; do \
+        curl -fsSL --retry 5 --retry-all-errors "$base/s6-overlay-$f.tar.xz" -o /tmp/s6.tar.xz; \
+        tar -C / -Jxpf /tmp/s6.tar.xz; \
+    done; \
+    rm -f /tmp/s6.tar.xz /tmp/timescaledb.asc; \
     apt-get purge -y gnupg xz-utils; \
     apt-get autoremove -y; \
     rm -rf /var/lib/apt/lists/*; \
